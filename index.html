@@ -37,19 +37,19 @@
   --muted: #8890a8;
  
   /* Couleurs exactes du jeu (outline des chiffres) */
-  --c0:  #e8189a; --c0r:  232,24,154;
-  --c1:  #cc1872; --c1r:  204,24,114;
-  --c2:  #e85890; --c2r:  232,88,144;
-  --c3:  #98cc08; --c3r:  152,204,8;
-  --c4:  #e03060; --c4r:  224,48,96;
+  --c0:  #e0189a; --c0r:  224,24,154;
+  --c1:  #10b8c0; --c1r:  16,184,192;
+  --c2:  #e85888; --c2r:  232,88,136;
+  --c3:  #1848d0; --c3r:  24,72,208;
+  --c4:  #20a840; --c4r:  32,168,64;
   --c5:  #10a8b0; --c5r:  16,168,176;
-  --c6:  #b030a0; --c6r:  176,48,160;
-  --c7:  #f07820; --c7r:  240,120,32;
-  --c8:  #60b818; --c8r:  96,184,24;
+  --c6:  #9020b0; --c6r:  144,32,176;
+  --c7:  #38b828; --c7r:  56,184,40;
+  --c8:  #70b818; --c8r:  112,184,24;
   --c9:  #e07808; --c9r:  224,120,8;
-  --c10: #cc1828; --c10r: 204,24,40;
-  --c11: #1858c8; --c11r: 24,88,200;
-  --c12: #7858b8; --c12r: 120,88,184;
+  --c10: #d01020; --c10r: 208,16,32;
+  --c11: #6080c0; --c11r: 96,128,192;
+  --c12: #8050b0; --c12r: 128,80,176;
  
   /* Spéciales */
   --bonus:  #f5a020;
@@ -207,19 +207,19 @@ input[type="text"]::placeholder { color: var(--muted); }
 .nc-c { position: absolute; bottom: 2px; right: 3px; font-size: 8px; font-weight: 800; color: rgba(100,80,40,.5); }
  
 /* Couleurs individuelles non-sélectionnées */
-.nc[data-v="0"]  .nc-n { color: rgba(232,24,154,.65); }
-.nc[data-v="1"]  .nc-n { color: rgba(204,24,114,.65); }
-.nc[data-v="2"]  .nc-n { color: rgba(232,88,144,.65); }
-.nc[data-v="3"]  .nc-n { color: rgba(152,204,8,.75);  }
-.nc[data-v="4"]  .nc-n { color: rgba(224,48,96,.65);  }
+.nc[data-v="0"]  .nc-n { color: rgba(224,24,154,.65); }
+.nc[data-v="1"]  .nc-n { color: rgba(16,184,192,.75); }
+.nc[data-v="2"]  .nc-n { color: rgba(232,88,136,.65); }
+.nc[data-v="3"]  .nc-n { color: rgba(24,72,208,.75);  }
+.nc[data-v="4"]  .nc-n { color: rgba(32,168,64,.75);  }
 .nc[data-v="5"]  .nc-n { color: rgba(16,168,176,.75); }
-.nc[data-v="6"]  .nc-n { color: rgba(176,48,160,.65); }
-.nc[data-v="7"]  .nc-n { color: rgba(240,120,32,.70); }
-.nc[data-v="8"]  .nc-n { color: rgba(96,184,24,.75);  }
-.nc[data-v="9"]  .nc-n { color: rgba(224,120,8,.70);  }
-.nc[data-v="10"] .nc-n { color: rgba(204,24,40,.70);  }
-.nc[data-v="11"] .nc-n { color: rgba(24,88,200,.75);  }
-.nc[data-v="12"] .nc-n { color: rgba(120,88,184,.70); }
+.nc[data-v="6"]  .nc-n { color: rgba(144,32,176,.70); }
+.nc[data-v="7"]  .nc-n { color: rgba(56,184,40,.75);  }
+.nc[data-v="8"]  .nc-n { color: rgba(112,184,24,.75); }
+.nc[data-v="9"]  .nc-n { color: rgba(224,120,8,.75);  }
+.nc[data-v="10"] .nc-n { color: rgba(208,16,32,.75);  }
+.nc[data-v="11"] .nc-n { color: rgba(96,128,192,.75); }
+.nc[data-v="12"] .nc-n { color: rgba(128,80,176,.70); }
  
 /* Sélectionné — fond crème + couleur vive + glow + bordure colorée */
 .nc.on { transform: translateY(-3px); }
@@ -513,6 +513,7 @@ function renderChips(){
 function startGame(){
   round=1;
   P.forEach(p=>{p.tot=0;p.h=[];p.wins=0;p.str=0;p.cur=0;p.best=0});
+  clearState();
   document.getElementById('rpill').style.display='';
   goEntry();
 }
@@ -577,23 +578,16 @@ function tapN(name,val){
   if(cur===1){
     // Déjà sélectionné → on désélectionne
     sel.nums[val]=0;
-    // Recalc flip7
     const cnt=Object.values(sel.nums).reduce((a,c)=>a+c,0);
     sel.f7=cnt===7;
     refreshUI(name); return;
   }
  
-  // Pas encore sélectionné → on ajoute
+  // Ajouter la carte
   sel.nums[val]=1;
   const cnt=Object.values(sel.nums).reduce((a,c)=>a+c,0);
- 
-  // Vérifier doublon (ne devrait pas arriver car on désélectionne au 2e clic,
-  // mais sécurité si on avait déjà 1 d'une autre façon)
-  if(cnt>7){
-    // Trop de cartes — on ignore
-    sel.nums[val]=0; return;
-  }
- 
+  // Flip 7 se déclenche à exactement 7 cartes (bonus +15)
+  // mais on peut continuer à en recevoir après
   if(cnt===7) sel.f7=true;
   refreshUI(name);
 }
@@ -663,7 +657,9 @@ function refreshUI(name){
     const pip=document.getElementById(`pip-${s}-${i}`);
     if(!pip) continue;
     pip.classList.remove('on','flip');
-    if(i<cnt) pip.classList.add(sel.f7&&i===6?'flip':'on');
+    if(i<Math.min(cnt,7)){
+      pip.classList.add(sel.f7&&i===6?'flip':'on');
+    }
   }
   document.getElementById(`f7t-${s}`).classList.toggle('show',sel.f7&&!sel.bust);
   document.getElementById(`bst-${s}`).classList.toggle('show',sel.bust);
@@ -697,7 +693,7 @@ function validate(){
     if(p.cur>p.str)p.str=p.cur;
     p.h.push({nums:{...sel.nums},bon:{...sel.bon},spc:{...sel.spc},f7:sel.f7,bust:sel.bust,pts:pt});
   });
-  round++; toast('✓ MANCHE ENREGISTRÉE');
+  round++; saveState(); toast('✓ MANCHE ENREGISTRÉE');
   renderBoard(); show('s2'); window.scrollTo(0,0);
 }
  
@@ -706,13 +702,31 @@ function renderBoard(){
   const cr=round-1;
   document.getElementById('bsub').textContent=`Après ${cr} manche${cr>1?'s':''}`;
   updatePill();
-  const winner=sorted[0].tot>=WIN?sorted[0]:null;
+  // Fin de partie : au moins 1 joueur >= 200
+  const over200 = sorted.filter(p=>p.tot>=WIN);
   const we=document.getElementById('we');
-  if(winner){
-    we.style.display='';
-    we.innerHTML=`<div class="wbox"><span class="cr">🏆</span><h3>${winner.n} gagne !</h3><p>${winner.tot} points — Fin de partie !</p></div>`;
-    document.getElementById('nb').style.display='none';
-  }else{we.style.display='none';document.getElementById('nb').style.display='';}
+  const nb=document.getElementById('nb');
+ 
+  if(over200.length>0){
+    // Le gagnant est celui avec le PLUS GROS score total
+    const topScore = sorted[0].tot;
+    const winners = sorted.filter(p=>p.tot===topScore);
+ 
+    if(winners.length>1){
+      // Égalité → manche de départage
+      we.style.display='';
+      we.innerHTML=`<div class="wbox" style="border-color:rgba(72,184,216,.5)"><span class="cr">🤝</span><h3>Égalité !</h3><p>${winners.map(w=>w.n).join(' & ')} sont à ${topScore} points — Manche de départage !</p></div>`;
+      nb.style.display=''; nb.textContent='Manche de départage →';
+    } else {
+      we.style.display='';
+      we.innerHTML=`<div class="wbox"><span class="cr">🏆</span><h3>${winners[0].n} gagne !</h3><p>${winners[0].tot} points — Fin de partie !</p></div>`;
+      nb.style.display='none';
+    }
+  } else {
+    we.style.display='none';
+    nb.style.display='';
+    nb.textContent='Manche suivante →';
+  }
  
   document.getElementById('sb').innerHTML=sorted.map((p,i)=>{
     const last=p.h[p.h.length-1];
@@ -772,9 +786,81 @@ function toast(msg,t=''){
 }
 function reset(){
   if(!confirm('Recommencer ?'))return;
+  clearState();
   P=[];round=1;document.getElementById('rpill').style.display='none';
   renderChips();show('s0');
 }
+ 
+/* ══ PERSISTENCE localStorage ══ */
+function saveState(){
+  try {
+    const state = { P, round, version: 1 };
+    localStorage.setItem('flip7_game', JSON.stringify(state));
+  } catch(e) {}
+}
+ 
+function loadState(){
+  try {
+    const raw = localStorage.getItem('flip7_game');
+    if(!raw) return false;
+    const state = JSON.parse(raw);
+    if(!state.P || !state.P.length) return false;
+    P = state.P;
+    round = state.round || 1;
+    return true;
+  } catch(e) { return false; }
+}
+ 
+function clearState(){
+  try { localStorage.removeItem('flip7_game'); } catch(e) {}
+}
+ 
+// Intercepter refresh / fermeture si partie en cours
+window.addEventListener('beforeunload', e => {
+  if(P.length > 0 && P.some(p => p.h && p.h.length > 0)){
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+ 
+// Au chargement : restaurer si partie sauvegardée
+window.addEventListener('DOMContentLoaded', () => {
+  if(loadState()){
+    document.getElementById('rpill').style.display = '';
+    // Afficher option de reprendre ou nouvelle partie
+    const panel = document.querySelector('#s0 .panel');
+    const banner = document.createElement('div');
+    banner.id = 'restore-banner';
+    banner.style.cssText = 'background:rgba(232,184,64,.12);border:1.5px solid rgba(232,184,64,.35);border-radius:10px;padding:12px 14px;margin-bottom:14px;';
+    const names = P.map(p=>p.n).join(', ');
+    const manche = round - 1;
+    banner.innerHTML = `
+      <div style="font-family:'Bebas Neue',cursive;font-size:14px;letter-spacing:1.5px;color:var(--gold);margin-bottom:6px">PARTIE EN COURS</div>
+      <div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:10px">${names} · ${manche} manche${manche>1?'s':''} jouée${manche>1?'s':''}</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" style="flex:1;font-size:14px;padding:10px" onclick="resumeGame()">Reprendre →</button>
+        <button class="btn sec" style="flex:1;font-size:13px;padding:10px" onclick="discardGame()">Nouvelle partie</button>
+      </div>`;
+    panel.insertBefore(banner, panel.firstChild);
+  }
+});
+ 
+function resumeGame(){
+  document.getElementById('rpill').style.display='';
+  updatePill();
+  renderBoard();
+  show('s2');
+  document.getElementById('restore-banner')?.remove();
+}
+ 
+function discardGame(){
+  clearState();
+  P=[];round=1;
+  document.getElementById('rpill').style.display='none';
+  renderChips();
+  document.getElementById('restore-banner')?.remove();
+}
+ 
 </script>
 <script>
 if('serviceWorker' in navigator){
