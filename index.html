@@ -22,7 +22,7 @@
   /* Couleurs relevées sur la photo des cartes */
   --c0:#eb207d;--c0r:235,32,125;--c1:#a58c6c;--c1r:165,140,108;--c2:#a9b000;--c2r:169,176,0;--c3:#ec4f67;--c3r:236,79,103;--c4:#2aa8a1;--c4r:42,168,161;--c5:#34a04b;--c5r:52,160,75;--c6:#b655a2;--c6r:182,85,162;
   --c7:#c8676a;--c7r:200,103,106;--c8:#78a844;--c8r:120,168,68;--c9:#ee8510;--c9r:238,133,16;--c10:#eb2229;--c10r:235,34,41;--c11:#5b87c9;--c11r:91,135,201;--c12:#7f6f65;--c12r:127,111,101;
-  --bonus:#f9b040;--bonusnum:#dd5560;--stop:#70cddd;--chance:#f26351;--suite:#f6ec29;
+  --bonus:#f5a020;--bonusnum:#dd5560;--stop:#48b8d8;--chance:#e83820;--suite:#f0d020;
   --disp:'Bebas Neue','Arial Narrow',Impact,sans-serif;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -267,6 +267,7 @@ input::placeholder{color:var(--muted)}
 .pcard .nc,.pcard .bc,.pcard .sc{color:inherit}.pcard .bc{color:#3a1800}.pcard .sc[data-sid="stop"],.pcard .sc[data-sid="chance"]{color:#fff}.pcard .sc[data-sid="suite"]{color:#3a2800}
 .nc.flip,.bc.flip,.sc.flip{animation:flip .36s ease}@keyframes flip{0%{transform:perspective(300px) rotateY(90deg)}}
 .live strong{display:inline-block}
+.nc:not(.on) .nc-n{opacity:.78}
 .btn.teal{background:linear-gradient(135deg,#006070,#10a8b0,#40e8f0,#10a8b0,#006070);color:#fff}
 
 /* Classement */
@@ -435,13 +436,13 @@ function entry(i){
   if(!g.edit){g.draft=g.draft||{};active(g).forEach(p=>g.draft[p.id]=g.draft[p.id]||blank());Object.keys(g.draft).forEach(id=>{if(!active(g).some(p=>p.id===id))delete g.draft[id];});}
   save();
   const no=(g.edit?g.edit.i:g.rounds.length)+1, S=box(); pill('Manche '+no);
-  app.innerHTML=`<div class="view"><section class="panel" style="padding:13px 15px;margin-bottom:11px"><h2>${g.edit?'Corriger la':'Fin de'} manche ${no}</h2><p class="sub" style="margin:0">Clique pour sélectionner · Reclique pour désélectionner · 7 cartes = Flip 7 +15 auto</p></section>
+  app.innerHTML=`<div class="view"><section class="panel" style="padding:13px 15px;margin-bottom:11px"><h2>${g.edit?'Corriger la':'Fin de'} manche ${no}</h2><p class="sub" style="margin:0">Clique pour sélectionner · Reclique pour désélectionner · 7 cartes = Flip 7 +15 auto</p>${g.edit?'':'<button class="btn sec" style="margin-top:10px;min-height:36px;padding:7px 14px;font-size:15px" data-a="players">Joueurs +/−</button><div id="plist" hidden></div>'}</section>
   ${g.players.filter(p=>S[p.id]).map(p=>`<div class="pcard pc" id="pc-${p.id}" data-p="${p.id}">
     <div class="ph"><span class="pn">${esc(p.n)}</span><label class="blbl"><input type="checkbox" data-a="bust"> Crevé ${ICO.creve}</label></div>
     <div class="slabel">Cartes Numéro</div><div class="ngrid">${[...Array(13).keys()].map(v=>`<button class="nc" data-a="num" data-v="${v}" aria-label="Carte ${v}"><span class="nc-n">${v}</span></button>`).join('')}</div>
     <div class="slabel">Bonus</div><div class="bgrid">${BON.map(b=>`<button class="bc" data-a="bon" data-v="${b[0]}">${b[1].replace(/^(.)/,'$1 ')}</button>`).join('')}</div>
     <div class="slabel">Spéciales</div><div class="sgrid">${SPC.map(b=>`<button class="sc" data-sid="${b[0]}" data-a="spc" data-v="${b[0]}">${b[1]}</button>`).join('')}</div>
-    <div class="cbar"><div class="pips">${'<div class="pip"></div>'.repeat(7)}</div></div>
+    <div class="cbar"><div class="pips">${'<div class="pip"></div>'.repeat(7)}</div><span class="stag f">${ICO.f7} FLIP 7 ! +15</span></div>
     <div class="live">Score ce tour : <strong class="pts">0</strong></div></div>`).join('')}
   <div class="row">${g.rounds.length?`<button class="btn sec" data-a="back">${g.edit?'Annuler':'Classement'}</button>`:''}<button class="btn teal" data-a="valid">Valider la manche →</button></div></div>`;
   Object.keys(S).forEach(paint); scrollTo(0,0);
@@ -455,6 +456,7 @@ function paint(id){
   el.querySelector('.blbl input').checked=e.bust;
   el.classList.toggle('flip7d',isF7(e)); el.classList.toggle('busted',e.bust);
   el.querySelectorAll('.pip').forEach((p,i)=>p.classList.toggle('on',i<e.nums.length));
+  el.querySelector('.stag').classList.toggle('show',isF7(e));
   const pt=el.querySelector('.pts'), v=String(calc(e));
   if(pt.textContent!==v){pt.textContent=v;replay(pt,'bump');}
 }
@@ -485,7 +487,7 @@ function board(anim){
   ${st.win?`<section class="panel win"><span class="cup">${ICO.coupe}</span><h2>${esc(st.win.p.n)} gagne !</h2><p class="sub">${st.win.t} points en ${n} manches</p><div class="row"><button class="btn" data-a="again">Revanche</button><button class="btn sec" data-a="home">Changer les joueurs</button></div></section>`:''}
   ${st.tie?`<section class="panel win"><span class="cup">${ICO.egal}</span><h2>Égalité à ${st.tie[0].t}</h2><p class="sub" style="margin:0">${st.tie.map(x=>esc(x.p.n)).join(' et ')} : une manche de plus pour départager.</p></section>`:''}
   <section class="panel"><h2 style="margin-bottom:12px">Classement</h2><div id="rows">${now.map(x=>{const e=last[x.p.id],from=anim===true&&!calm?total(g,x.p.id,n-1):x.t;
-    return `<div class="sr ${x.r===1?'lead':''}" data-id="${x.p.id}" data-t="${x.t}" data-f="${from}"><span class="rk">${[medaille(1,'#e8b840'),medaille(2,'#c3cad8'),medaille(3,'#cd8a52')][x.r-1]||x.r}</span>${mv(x)}<div class="nm"><b>${esc(x.p.n)}</b><small>${e?`+${calc(e)}${isF7(e)?' · Flip 7 '+ICO.f7:e.bust?' · crevé '+ICO.creve:''}`:'arrive dans la partie'}</small><div class="bar"><i style="width:${Math.min(100,from/WIN*100)}%"></i></div></div><span class="tot">${from}</span></div>`;}).join('')}</div>
+    return `<div class="sr ${x.r===1?'lead':''}" data-id="${x.p.id}" data-t="${x.t}" data-f="${from}"><span class="rk">${[medaille(1,'#e8b840'),medaille(2,'#c3cad8'),medaille(3,'#cd8a52')][x.r-1]||x.r}</span>${mv(x)}<div class="nm"><b>${esc(x.p.n)}</b><small>${e?`+${calc(e)}${isF7(e)?' · Flip 7 +15 '+ICO.f7:e.bust?' · crevé '+ICO.creve:''}`:'arrive dans la partie'}</small><div class="bar"><i style="width:${Math.min(100,from/WIN*100)}%"></i></div></div><span class="tot">${from}</span></div>`;}).join('')}</div>
     ${st.win?'':`<div class="row"><button class="btn sec" data-a="players">Joueurs</button><button class="btn" data-a="next">${st.tie?'Départager':'Manche suivante'}</button></div><div id="plist" hidden></div>`}</section>
   ${history(g)}${stats(g)}
   <button class="btn sec full" data-a="home">${st.win?'Accueil':'Accueil (la partie est gardée)'}</button></div>`;
@@ -526,11 +528,13 @@ function plist(){
   <div class="lab">Ajouter (démarre à 0 point)</div><div class="chips">${free.map(n=>`<span class="chip"><button class="t" style="padding-right:15px" data-a="join" data-n="${esc(n)}">+ ${esc(n)}</button></span>`).join('')}</div>
   <div class="row" style="flex-wrap:nowrap"><input type="text" id="nj" placeholder="Nouveau joueur" maxlength="16" autocomplete="off" aria-label="Nouveau joueur"><button class="btn sec" data-a="joinnew">Ajouter</button></div>`;
 }
+// Après un ajout ou un retrait, on réaffiche l'écran où l'on était
+function redraw(){if($('#rows'))board(false);else{const y=scrollY;entry();scrollTo(0,y);}plist();}
 function join(n){
   n=n.trim(); const g=cur(); if(!n) return;
   const ex=g.players.find(p=>p.n.toLowerCase()===n.toLowerCase());
   if(ex) ex.out=false; else{g.players.push({id:uid(),n});if(!DB.roster.some(x=>x.toLowerCase()===n.toLowerCase()))DB.roster.push(n);}
-  DB.last=active(g).map(p=>p.n); save(); board(false); plist(); toast(n+' rejoint la partie');
+  DB.last=active(g).map(p=>p.n); save(); redraw(); toast(n+' rejoint la partie');
 }
 
 /* ═════ ACTIONS ═════ */
@@ -547,7 +551,7 @@ document.addEventListener('click',ev=>{
     next(){entry();},back(){g.edit=null;save();board();},edit(){entry(+d.i);},
     again(){start(active(g).map(p=>p.n));},
     players(){const l=$('#plist');l.hidden?plist():l.hidden=true;},
-    out(){const p=g.players.find(x=>x.id===d.p);if(!p.out&&active(g).length<=2)return toast('Il faut au moins 2 joueurs');p.out=!p.out;DB.last=active(g).map(x=>x.n);save();board(false);if($('#plist'))plist();},
+    out(){const p=g.players.find(x=>x.id===d.p);if(!p.out&&active(g).length<=2)return toast('Il faut au moins 2 joueurs');p.out=!p.out;DB.last=active(g).map(x=>x.n);save();redraw();},
     join(){join(d.n);},joinnew(){join($('#nj').value);}
   })[a]();
 });
