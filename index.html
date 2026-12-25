@@ -302,6 +302,8 @@ td .lock{margin-left:4px;color:var(--stop)}
 #toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,120px);background:var(--cream);color:#1f1d45;font-weight:700;font-size:14px;padding:12px 18px;border-radius:99px;max-width:92vw;text-align:center;transition:transform .35s cubic-bezier(.3,1.5,.6,1);z-index:50;visibility:hidden}
 #toast.show{transform:translate(-50%,0);visibility:visible}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+.ic{width:1.1em;height:1.1em;fill:currentColor;vertical-align:-.18em;flex:none}
+.pcard .sc{flex-direction:row;gap:5px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -317,7 +319,20 @@ td .lock{margin-left:4px;color:var(--stop)}
 /* ═════ DONNÉES ═════ */
 const KEY='flip7_db', WIN=200;
 const BON=[['x2','×2'],['p2','+2'],['p4','+4'],['p6','+6'],['p8','+8'],['p10','+10']];
-const SPC=[['stop','🔒 Stop'],['chance','♥ 2nde Chance'],['suite','⚡ Trois à la suite']];
+/* ═════ PICTOS ═════ */
+const svg=(d,c,label)=>`<svg class="ic" viewBox="0 0 24 24"${c?` style="color:${c}"`:''} ${label?`role="img" aria-label="${label}"`:'aria-hidden="true"'}>${d}</svg>`;
+const medaille=(n,c)=>svg(`<path d="M6 2h4l3 7H9zM18 2h-4l-3 7h4z" opacity=".65"/><circle cx="12" cy="15" r="7.5"/><text x="12" y="18.6" text-anchor="middle" font-size="10.5" font-weight="700" font-family="Inter,sans-serif" style="fill:#1c1200">${n}</text>`,c,'Place '+n);
+const ICO={
+  stop:svg('<path d="M7 10V7.5a5 5 0 0 1 10 0V10h1.5v11h-13V10zm2.2 0h5.6V7.5a2.8 2.8 0 0 0-5.6 0z"/>'),
+  chance:svg('<path d="M12 21C-3 11 5 0 12 7c7-7 15 4 0 14z"/>'),
+  suite:svg('<path d="M14 1 4 14h6l-1 9 11-14h-7z"/>'),
+  creve:svg('<path d="m12 1 2.3 6.2L20 3.8l-2 6.3 5.5 1.9-5.5 1.9 2 6.3-5.7-3.4L12 23l-2.3-6.2L4 20.2l2-6.3L.5 12 6 10.1 4 3.8l5.7 3.4z"/>','#ff6b4a','Crevé'),
+  f7:svg('<rect x="4" y="1.5" width="16" height="21" rx="3"/><path d="M8 6.5h8v2.2L12.6 18H9.8l3.4-9H8z" style="fill:#1c1200"/>','var(--gold)','Flip 7'),
+  coupe:svg('<path d="M6 2h12v2h4v3a5 5 0 0 1-4.6 5A6 6 0 0 1 13 15.9V19h4v3H7v-3h4v-3.1A6 6 0 0 1 6.6 12 5 5 0 0 1 2 7V4h4zm0 4H4v1a3 3 0 0 0 2 2.8zm12 0v3.8A3 3 0 0 0 20 7V6z"/>','var(--gold)'),
+  egal:svg('<path d="M4 6h16v4H4zm0 8h16v4H4z"/>','var(--gold)'),
+  crayon:svg('<path d="M3 17.2 14.8 5.4l3.8 3.8L6.8 21H3zM16 4.2l1.6-1.6a1.5 1.5 0 0 1 2.1 0l1.7 1.7a1.5 1.5 0 0 1 0 2.1L19.8 8z"/>')
+};
+const SPC=[['stop',ICO.stop+' Stop'],['chance',ICO.chance+' 2nde Chance'],['suite',ICO.suite+' Trois à la suite']];
 const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -394,7 +409,7 @@ function home(fresh){
     <div class="row" style="flex-wrap:nowrap"><input type="text" id="ni" placeholder="Nom du joueur" maxlength="16" autocomplete="off" aria-label="Nom du joueur"><button class="btn" data-a="add">+ Ajouter</button></div>
     <div class="chips">${DB.roster.map((n,i)=>`<span class="chip ${sel.has(n)?'on':''} ${fresh===n?'new':''}"><button class="t" data-a="tog" data-i="${i}" aria-pressed="${sel.has(n)}">${esc(n)}</button><button class="x" data-a="forget" data-i="${i}" aria-label="Oublier ${esc(n)}">×</button></span>`).join('')}</div>
     <button class="btn full" data-a="start" ${sel.size<2?'disabled':''}>${sel.size<2?'Choisis au moins 2 joueurs':'Démarrer →'}</button></section>
-  ${done.length?`<section class="panel"><h2>Parties terminées</h2>${done.map(g=>{const w=status(g).win;return line(g,`🏆 ${esc(w.p.n)} · ${w.t} points`,`${day(g.at)} · ${nr(g)} · ${active(g).length} joueurs`);}).join('')}</section>${records(done)}`:''}</div>`;
+  ${done.length?`<section class="panel"><h2>Parties terminées</h2>${done.map(g=>{const w=status(g).win;return line(g,`${ICO.coupe} ${esc(w.p.n)} · ${w.t} points`,`${day(g.at)} · ${nr(g)} · ${active(g).length} joueurs`);}).join('')}</section>${records(done)}`:''}</div>`;
 }
 function records(done){
   const m={};
@@ -422,7 +437,7 @@ function entry(i){
   const no=(g.edit?g.edit.i:g.rounds.length)+1, S=box(); pill('Manche '+no);
   app.innerHTML=`<div class="view"><section class="panel" style="padding:13px 15px;margin-bottom:11px"><h2>${g.edit?'Corriger la':'Fin de'} manche ${no}</h2><p class="sub" style="margin:0">Clique pour sélectionner · Reclique pour désélectionner · 7 cartes = Flip 7 +15 auto</p></section>
   ${g.players.filter(p=>S[p.id]).map(p=>`<div class="pcard pc" id="pc-${p.id}" data-p="${p.id}">
-    <div class="ph"><span class="pn">${esc(p.n)}</span><label class="blbl"><input type="checkbox" data-a="bust"> Crevé 💥</label></div>
+    <div class="ph"><span class="pn">${esc(p.n)}</span><label class="blbl"><input type="checkbox" data-a="bust"> Crevé ${ICO.creve}</label></div>
     <div class="slabel">Cartes Numéro</div><div class="ngrid">${[...Array(13).keys()].map(v=>`<button class="nc" data-a="num" data-v="${v}" aria-label="Carte ${v}"><span class="nc-n">${v}</span></button>`).join('')}</div>
     <div class="slabel">Bonus</div><div class="bgrid">${BON.map(b=>`<button class="bc" data-a="bon" data-v="${b[0]}">${b[1].replace(/^(.)/,'$1 ')}</button>`).join('')}</div>
     <div class="slabel">Spéciales</div><div class="sgrid">${SPC.map(b=>`<button class="sc" data-sid="${b[0]}" data-a="spc" data-v="${b[0]}">${b[1]}</button>`).join('')}</div>
@@ -467,10 +482,10 @@ function board(anim){
   const mv=x=>{const o=old(x.p.id);if(!o)return '<span class="mv"></span>';const d=o.r-x.r;
     return d>0?`<span class="mv up" aria-label="gagne ${d} place${d>1?'s':''}">▲ ${d}</span>`:d<0?`<span class="mv dn" aria-label="perd ${-d} place${d<-1?'s':''}">▼ ${-d}</span>`:'<span class="mv" aria-label="même place">=</span>';};
   app.innerHTML=`<div class="${anim===false?'':'view'}">
-  ${st.win?`<section class="panel win"><span class="cup">🏆</span><h2>${esc(st.win.p.n)} gagne !</h2><p class="sub">${st.win.t} points en ${n} manches</p><div class="row"><button class="btn" data-a="again">Revanche</button><button class="btn sec" data-a="home">Changer les joueurs</button></div></section>`:''}
-  ${st.tie?`<section class="panel win"><span class="cup">🤝</span><h2>Égalité à ${st.tie[0].t}</h2><p class="sub" style="margin:0">${st.tie.map(x=>esc(x.p.n)).join(' et ')} : une manche de plus pour départager.</p></section>`:''}
+  ${st.win?`<section class="panel win"><span class="cup">${ICO.coupe}</span><h2>${esc(st.win.p.n)} gagne !</h2><p class="sub">${st.win.t} points en ${n} manches</p><div class="row"><button class="btn" data-a="again">Revanche</button><button class="btn sec" data-a="home">Changer les joueurs</button></div></section>`:''}
+  ${st.tie?`<section class="panel win"><span class="cup">${ICO.egal}</span><h2>Égalité à ${st.tie[0].t}</h2><p class="sub" style="margin:0">${st.tie.map(x=>esc(x.p.n)).join(' et ')} : une manche de plus pour départager.</p></section>`:''}
   <section class="panel"><h2 style="margin-bottom:12px">Classement</h2><div id="rows">${now.map(x=>{const e=last[x.p.id],from=anim===true&&!calm?total(g,x.p.id,n-1):x.t;
-    return `<div class="sr ${x.r===1?'lead':''}" data-id="${x.p.id}" data-t="${x.t}" data-f="${from}"><span class="rk">${['🥇','🥈','🥉'][x.r-1]||x.r}</span>${mv(x)}<div class="nm"><b>${esc(x.p.n)}</b><small>${e?`+${calc(e)}${isF7(e)?' · Flip 7 🃏':e.bust?' · crevé 💥':''}`:'arrive dans la partie'}</small><div class="bar"><i style="width:${Math.min(100,from/WIN*100)}%"></i></div></div><span class="tot">${from}</span></div>`;}).join('')}</div>
+    return `<div class="sr ${x.r===1?'lead':''}" data-id="${x.p.id}" data-t="${x.t}" data-f="${from}"><span class="rk">${[medaille(1,'#e8b840'),medaille(2,'#c3cad8'),medaille(3,'#cd8a52')][x.r-1]||x.r}</span>${mv(x)}<div class="nm"><b>${esc(x.p.n)}</b><small>${e?`+${calc(e)}${isF7(e)?' · Flip 7 '+ICO.f7:e.bust?' · crevé '+ICO.creve:''}`:'arrive dans la partie'}</small><div class="bar"><i style="width:${Math.min(100,from/WIN*100)}%"></i></div></div><span class="tot">${from}</span></div>`;}).join('')}</div>
     ${st.win?'':`<div class="row"><button class="btn sec" data-a="players">Joueurs</button><button class="btn" data-a="next">${st.tie?'Départager':'Manche suivante'}</button></div><div id="plist" hidden></div>`}</section>
   ${history(g)}${stats(g)}
   <button class="btn sec full" data-a="home">${st.win?'Accueil':'Accueil (la partie est gardée)'}</button></div>`;
@@ -491,8 +506,8 @@ function move(prev){
 function history(g){
   const P=g.players.filter(p=>g.rounds.some(R=>R[p.id]));
   return `<section class="panel"><h2>Historique</h2><div class="scroll"><table><tr><th>Manche</th>${P.map(p=>`<th>${esc(p.n)}</th>`).join('')}</tr>${g.rounds.map((R,i)=>{const m=Math.max(...Object.values(R).map(calc));
-    return `<tr><td><button class="ed" data-a="edit" data-i="${i}" aria-label="Corriger la manche ${i+1}">${i+1}<span aria-hidden="true">✎</span></button></td>${P.map(p=>{const e=R[p.id];return e?`<td class="${m>0&&calc(e)===m?'best':''}">${calc(e)}${isF7(e)?' 🃏':e.bust?' 💥':lockOf(e)}</td>`:'<td>–</td>';}).join('')}</tr>`;}).join('')}</table></div>
-  <p class="leg">${LOCK} arrêté par une carte Stop &nbsp; 💥 crevé &nbsp; 🃏 Flip 7</p></section>`;
+    return `<tr><td><button class="ed" data-a="edit" data-i="${i}" aria-label="Corriger la manche ${i+1}">${i+1}<span>${ICO.crayon}</span></button></td>${P.map(p=>{const e=R[p.id];return e?`<td class="${m>0&&calc(e)===m?'best':''}">${calc(e)}${isF7(e)?' '+ICO.f7:e.bust?' '+ICO.creve:lockOf(e)}</td>`:'<td>–</td>';}).join('')}</tr>`;}).join('')}</table></div>
+  <p class="leg">${LOCK} arrêté par une carte Stop &nbsp; ${ICO.creve} crevé &nbsp; ${ICO.f7} Flip 7</p></section>`;
 }
 function stats(g){
   const L=active(g).map(p=>{
