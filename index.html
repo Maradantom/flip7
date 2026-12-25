@@ -83,28 +83,34 @@ input::placeholder{color:var(--muted)}
 .st{display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 11px;border-radius:99px;border:1.5px solid var(--border);font-size:13px;font-weight:700;color:var(--muted);transition:.15s}
 .st.on.b{background:var(--c10);border-color:var(--c10);color:#fff}
 .lock{width:14px;height:14px;vertical-align:-2px;flex:none}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:11px 7px}
-.card{position:relative;aspect-ratio:5/7;max-height:88px;width:100%;border-radius:8px;background:radial-gradient(circle,#fff8e2,var(--cream) 60%,#ecdcae);border:2px solid #cdb06a;display:grid;place-items:center;transition:transform .16s,box-shadow .16s}
-.card::before{content:'';position:absolute;inset:3px;border:1px solid rgba(43,42,92,.32);border-radius:4px}
-.card span,.bon span{font-family:var(--disp);line-height:1;-webkit-text-stroke:4px var(--navy);paint-order:stroke fill}
-.card span{font-size:clamp(32px,10.4vw,56px);color:var(--c);padding-top:3px}
-.card.on{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold),0 7px 16px rgba(0,0,0,.5);transform:translateY(-4px)}
-.card.on::after,.bon.on::after,.spc.on::after{content:'✓';position:absolute;top:-8px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--navy);color:#fff;border:2px solid var(--gold);font:700 11px/16px Inter,sans-serif;text-align:center;-webkit-text-stroke:0}
+.grid,.bg,.sg{display:flex;flex-wrap:wrap;gap:8px 6px}
+.sg{gap:6px}
+.card{width:clamp(37px,calc((100vw - 80px)/7 - 8px),49px);height:clamp(46px,calc(((100vw - 80px)/7 - 8px)*1.3),62px);border-radius:7px;background:#f0e8cc;border:2px solid #c8a850;box-shadow:1px 2px 5px rgba(0,0,0,.35);display:grid;place-items:center;position:relative;transition:transform .12s,box-shadow .12s}
+.card::before{content:'';position:absolute;inset:2px;border:1px solid rgba(180,140,60,.35);border-radius:4px}
+.card:active{transform:scale(.86)}
+.card span{font-family:var(--disp);font-size:clamp(21px,5.6vw,27px);line-height:1;color:var(--c);-webkit-text-stroke:2px var(--navy);paint-order:stroke fill}
+.card.on{border-color:var(--c);transform:translateY(-3px);box-shadow:0 0 0 3px var(--c),0 6px 12px rgba(0,0,0,.45);background:#fff8e2}
+.card.on span{font-size:clamp(24px,6.4vw,30px)}
 .card.flip,.bon.flip,.spc.flip{animation:flip .36s ease}
-@keyframes flip{0%{transform:perspective(300px) rotateY(90deg) translateY(-4px)}}
-.bg{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
-.bon{position:relative;height:50px;border-radius:8px;background:radial-gradient(circle,#fdca78,var(--bonus) 70%);border:2px solid #cf8420}
-.bon span{font-size:24px;color:var(--bonusnum);-webkit-text-stroke-width:3px}
-.bon:nth-child(1) span{color:var(--bonusnum)}
-.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.spc{position:relative;min-height:50px;padding:4px 6px;border-radius:8px;border:2px solid rgba(43,42,92,.55);font-family:var(--disp);font-size:16px;letter-spacing:.6px;line-height:1.05;color:var(--navy)}
-.bon.on,.spc.on{box-shadow:0 0 0 3px var(--gold);transform:translateY(-2px)}
-.foot{display:flex;align-items:center;gap:10px;margin-top:14px}
-.pips{display:flex;gap:4px}.pip{width:12px;height:16px;border-radius:3px;background:rgba(255,255,255,.12);transition:.2s}
-.pip.on{background:var(--gold)}
-.foot small{color:var(--muted);font-size:12.5px;flex:1}
-.pts{font-family:var(--disp);font-size:32px;line-height:1;color:#f7d768}
+@keyframes flip{0%{transform:perspective(300px) rotateY(90deg) translateY(-3px)}}
+.bon,.spc{height:40px;border-radius:8px;border:2px solid rgba(0,0,0,.25);font-family:var(--disp);letter-spacing:1px;display:flex;align-items:center;justify-content:center;white-space:nowrap;box-shadow:1px 2px 5px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .12s,filter .12s}
+.bon{padding:0 12px;min-width:42px;background:var(--bonus);font-size:19px}
+.bon span{color:var(--bonusnum);-webkit-text-stroke:2px var(--navy);paint-order:stroke fill}
+.spc{padding:0 9px;font-size:14px;color:var(--navy)}
+.bon:active,.spc:active{transform:scale(.9)}
+.bon.on,.spc.on{transform:translateY(-2px);box-shadow:0 0 0 3px var(--text),0 4px 10px rgba(0,0,0,.4)}
+.foot{margin-top:14px}
+.cbar{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:10px 14px}
+.pips{display:flex;gap:4px}.pip{width:11px;height:11px;border-radius:3px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);transition:.18s}
+.pip.on{background:rgba(232,184,64,.65);border-color:var(--gold)}
+.cbar small{color:var(--muted);font-size:12.5px;margin-left:auto}
+.live{text-align:right;color:var(--muted);font-size:14px;font-weight:600;margin-top:8px}
+.pts{display:inline-block;font-family:var(--disp);font-size:28px;line-height:1;color:#f7d768;margin-left:4px;vertical-align:-3px}
 .bump{animation:bump .25s}@keyframes bump{50%{transform:scale(1.22)}}
+.lab{display:flex;align-items:center;gap:8px}.lab::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.07)}
+.st.b{border:0;padding:0;color:var(--muted);background:none}
+.st.b::before{content:'';width:16px;height:16px;border-radius:4px;background:#fff;display:grid;place-items:center;font-size:12px;color:#fff}
+.st.on.b{background:none;color:var(--text)}.st.on.b::before{content:'✓';background:var(--c10)}
 
 /* Classement */
 .sr{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:8px;position:relative;will-change:transform}
@@ -154,7 +160,7 @@ td .lock{margin-left:4px;color:var(--stop)}
 /* ═════ DONNÉES ═════ */
 const KEY='flip7_db', WIN=200;
 const BON=[['x2','×2'],['p2','+2'],['p4','+4'],['p6','+6'],['p8','+8'],['p10','+10']];
-const SPC=[['stop','Stop'],['chance','Seconde chance'],['suite','Trois à la suite']];
+const SPC=[['stop','🔒 Stop'],['chance','♥ 2nde Chance'],['suite','⚡ Trois à la suite']];
 const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -259,11 +265,11 @@ function entry(i){
   const no=(g.edit?g.edit.i:g.rounds.length)+1, S=box(); pill('Manche '+no);
   app.innerHTML=`<div class="view"><section class="panel"><h2>${g.edit?'Corriger la':'Fin de'} manche ${no}</h2><p class="sub" style="margin:0">Touche les cartes de chacun, retouche pour enlever.</p></section>
   ${g.players.filter(p=>S[p.id]).map(p=>`<section class="panel pc" id="pc-${p.id}" data-p="${p.id}">
-    <div class="ph"><h2>${esc(p.n)}</h2><button class="st b" data-a="bust">💥 Crevé</button></div>
-    <div class="grid">${[...Array(13).keys()].map(v=>`<button class="card" style="--c:var(--c${v})" data-a="num" data-v="${v}" aria-label="Carte ${v}"><span>${v}</span></button>`).join('')}</div>
+    <div class="ph"><h2>${esc(p.n)}</h2><button class="st b" data-a="bust">Crevé 💥</button></div>
+    <div class="lab">Cartes Numéro</div><div class="grid">${[...Array(13).keys()].map(v=>`<button class="card" style="--c:var(--c${v})" data-a="num" data-v="${v}" aria-label="Carte ${v}"><span>${v}</span></button>`).join('')}</div>
     <div class="lab">Bonus</div><div class="bg">${BON.map(b=>`<button class="bon" data-a="bon" data-v="${b[0]}"><span>${b[1]}</span></button>`).join('')}</div>
     <div class="lab">Spéciales</div><div class="sg">${SPC.map(b=>`<button class="spc" style="background:var(--${b[0]})" data-a="spc" data-v="${b[0]}">${b[1]}</button>`).join('')}</div>
-    <div class="foot"><div class="pips">${'<i class="pip"></i>'.repeat(7)}</div><small></small><div class="pts">0</div></div></section>`).join('')}
+    <div class="foot"><div class="cbar"><div class="pips">${'<i class="pip"></i>'.repeat(7)}</div><small></small></div><div class="live">Score ce tour : <span class="pts">0</span></div></div></section>`).join('')}
   <div class="row">${g.rounds.length?`<button class="btn sec" data-a="back">${g.edit?'Annuler':'Classement'}</button>`:''}<button class="btn" data-a="valid">Valider la manche</button></div></div>`;
   Object.keys(S).forEach(paint); scrollTo(0,0);
 }
