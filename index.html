@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Flip 7">
 <meta name="theme-color" content="#111828">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#111828;--surface:#1e2a44;--surface2:#263554;--border:rgba(200,175,105,.24);
@@ -305,6 +305,32 @@ td .lock{margin-left:4px;color:var(--stop)}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
 .ic{width:1.1em;height:1.1em;fill:currentColor;vertical-align:-.18em;flex:none}
 .pcard .sc{flex-direction:row;gap:5px}
+/* Typo fine et tailles allégées (mêmes couleurs, même mise en page) */
+body{font-weight:400}
+h2,.pn,.slabel,.pill,.btn,.lab,.nc-n,.pcard .bc,.pcard .sc,.stag,.rk,.nm b,.tot,.stc b,.win h2,.live strong,#toast{font-family:Inter,system-ui,sans-serif;letter-spacing:0}
+.logo{font-size:30px;letter-spacing:2px;filter:none}
+.logo-sub{font-weight:500}
+.pill{font-size:13px;font-weight:500;padding:6px 12px}
+h2{font-size:17px;font-weight:600}
+.sub,.psub{font-weight:400}
+.pn{font-size:16px;font-weight:600}
+.slabel{font-size:11.5px;font-weight:500;letter-spacing:.6px}
+.panel,.pcard,.sr,.stc{border-width:1px}
+.panel::before,.pcard::before{height:1px;opacity:.45}
+.btn{font-size:14px;font-weight:600;min-height:42px;padding:10px 14px;box-shadow:none}
+.nc{border-width:1px}
+.nc .nc-n{font-size:17px;font-weight:600}
+.nc.on .nc-n{font-size:18px;font-weight:700}
+.pcard .bc,.pcard .sc{border-width:1px;height:36px;font-size:13px;font-weight:600;text-shadow:none;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.pcard .sc{padding:0 9px;font-size:12.5px}
+.stag{font-size:12px;font-weight:600}
+.live strong{font-size:19px;font-weight:700}
+.rk{font-size:19px;font-weight:600}
+.nm b{font-size:16px;font-weight:600}
+.tot{font-size:22px;font-weight:700}
+.stc b{font-size:20px;font-weight:700}
+.win h2{font-size:21px;font-weight:700}
+#toast{font-weight:500}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
