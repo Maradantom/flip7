@@ -86,13 +86,8 @@ input::placeholder{color:var(--muted)}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:11px 7px}
 .card{position:relative;aspect-ratio:5/7;max-height:88px;width:100%;border-radius:8px;background:radial-gradient(circle,#fff8e2,var(--cream) 60%,#ecdcae);border:2px solid #cdb06a;display:grid;place-items:center;transition:transform .16s,box-shadow .16s}
 .card::before{content:'';position:absolute;inset:3px;border:1px solid rgba(43,42,92,.32);border-radius:4px}
-.card i{position:absolute;left:22%;right:22%;height:8%;background:var(--c)}
-.card i:first-of-type{top:0;border-radius:0 0 99px 99px}.card i:last-of-type{bottom:0;border-radius:99px 99px 0 0}
-.card svg{width:100%;height:100%;position:relative;overflow:visible}
-.card text{font-family:var(--disp);text-anchor:middle;stroke-linejoin:round}
-.card text:nth-child(1){stroke:var(--navy);stroke-width:13}.card text:nth-child(2){stroke:#fbefcb;stroke-width:8.5}
-.card text:nth-child(3){stroke:var(--navy);stroke-width:4}.card text:nth-child(4){fill:var(--c)}
-.bon span{font-family:var(--disp);line-height:1;-webkit-text-stroke:4px var(--navy);paint-order:stroke fill}
+.card span,.bon span{font-family:var(--disp);line-height:1;-webkit-text-stroke:4px var(--navy);paint-order:stroke fill}
+.card span{font-size:clamp(32px,10.4vw,56px);color:var(--c);padding-top:3px}
 .card.on{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold),0 7px 16px rgba(0,0,0,.5);transform:translateY(-4px)}
 .card.on::after,.bon.on::after,.spc.on::after{content:'✓';position:absolute;top:-8px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--navy);color:#fff;border:2px solid var(--gold);font:700 11px/16px Inter,sans-serif;text-align:center;-webkit-text-stroke:0}
 .card.flip,.bon.flip,.spc.flip{animation:flip .36s ease}
@@ -265,7 +260,7 @@ function entry(i){
   app.innerHTML=`<div class="view"><section class="panel"><h2>${g.edit?'Corriger la':'Fin de'} manche ${no}</h2><p class="sub" style="margin:0">Touche les cartes de chacun, retouche pour enlever.</p></section>
   ${g.players.filter(p=>S[p.id]).map(p=>`<section class="panel pc" id="pc-${p.id}" data-p="${p.id}">
     <div class="ph"><h2>${esc(p.n)}</h2><button class="st b" data-a="bust">💥 Crevé</button></div>
-    <div class="grid">${[...Array(13).keys()].map(v=>`<button class="card" style="--c:var(--c${v})" data-a="num" data-v="${v}" aria-label="Carte ${v}"><i></i><svg viewBox="0 0 100 140" aria-hidden="true">${('<text x="50" y="106" font-size="'+(v>9?88:104)+'">'+v+'</text>').repeat(4)}</svg><i></i></button>`).join('')}</div>
+    <div class="grid">${[...Array(13).keys()].map(v=>`<button class="card" style="--c:var(--c${v})" data-a="num" data-v="${v}" aria-label="Carte ${v}"><span>${v}</span></button>`).join('')}</div>
     <div class="lab">Bonus</div><div class="bg">${BON.map(b=>`<button class="bon" data-a="bon" data-v="${b[0]}"><span>${b[1]}</span></button>`).join('')}</div>
     <div class="lab">Spéciales</div><div class="sg">${SPC.map(b=>`<button class="spc" style="background:var(--${b[0]})" data-a="spc" data-v="${b[0]}">${b[1]}</button>`).join('')}</div>
     <div class="foot"><div class="pips">${'<i class="pip"></i>'.repeat(7)}</div><small></small><div class="pts">0</div></div></section>`).join('')}
