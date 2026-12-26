@@ -3,7 +3,7 @@
 <!-- © 2026 Tom Maradan. Tous droits réservés. Réutilisation interdite sans accord. -->
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Flip 7</title>
 <link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
@@ -415,8 +415,12 @@ input[type="text"]::placeholder { color: var(--muted); }
   .arow{flex-direction:column}
 }
 
+input[type="text"]{font-size:16px} /* sous 16px, l'iPhone zoome quand on tape */
 /* ═════ AJOUTS à la version d'août (fonctions en plus, même style) ═════ */
 html{overscroll-behavior-y:none}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4d4d;margin-left:8px;vertical-align:middle;position:relative;top:-2px}
+.pc.ok .dot{display:none}
+.btn.wait{filter:grayscale(.75) brightness(.65);box-shadow:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 .nc,.bc,.sc{color:inherit}.bc{color:#3a1800}
 header{padding-top:calc(18px + env(safe-area-inset-top))}
@@ -478,6 +482,7 @@ const BON=[['x2','×2'],['p2','+2'],['p4','+4'],['p6','+6'],['p8','+8'],['p10','
 /* ═════ PICTOS ═════ */
 const svg=(d,c,label)=>`<svg class="ic" viewBox="0 0 24 24"${c?` style="color:${c}"`:''} ${label?`role="img" aria-label="${label}"`:'aria-hidden="true"'}>${d}</svg>`;
 const medaille=(n,c)=>svg(`<path d="M6 2h4l3 7H9zM18 2h-4l-3 7h4z" opacity=".65"/><circle cx="12" cy="15" r="7.5"/><text x="12" y="18.6" text-anchor="middle" font-size="10.5" font-weight="700" font-family="Inter,sans-serif" style="fill:#1c1200">${n}</text>`,c,'Place '+n);
+const rang=r=>[medaille(1,'#e8b840'),medaille(2,'#c3cad8'),medaille(3,'#cd8a52')][r-1]||r;
 const ICO={
   stop:svg('<path d="M7 10V7.5a5 5 0 0 1 10 0V10h1.5v11h-13V10zm2.2 0h5.6V7.5a2.8 2.8 0 0 0-5.6 0z"/>'),
   chance:svg('<path d="M12 21C-3 11 5 0 12 7c7-7 15 4 0 14z"/>'),
@@ -530,6 +535,8 @@ function calc(e){
   return s+(isF7(e)?15:0);
 }
 const nCards=e=>e.nums.length+(e.bust&&e.nums.length?1:0); // crevé : on compte le doublon
+// Joueur rempli : une carte Numéro ou Bonus, « Crevé », ou Stop seul (arrêté sans carte = 0 point)
+const filled=e=>e.fix!=null||e.bust||e.nums.length>0||e.bon.length>0||e.spc.includes('stop');
 const lockOf=e=>!e.bust&&!isF7(e)&&e.spc.includes('stop')?LOCK:'';
 const total=(g,id,n=g.rounds.length)=>g.rounds.slice(0,n).reduce((a,R)=>a+(R[id]?calc(R[id]):0),0);
 const active=g=>g.players.filter(p=>!p.out);
@@ -565,13 +572,10 @@ function home(fresh){
     <div class="irow"><input type="text" id="ni" placeholder="Nom du joueur…" maxlength="16" autocomplete="off" aria-label="Nom du joueur"><button class="btn" data-a="add">+ Ajouter</button></div>
     <div class="chips">${[...sel].map((n,i)=>`<span class="chip ${fresh===n?'new':''}">${esc(n)}<button class="x" data-a="unpick" data-i="${i}" aria-label="Retirer ${esc(n)}">×</button></span>`).join('')}</div>
     <button class="btn full" data-a="start" ${sel.size<2?'disabled':''}>Démarrer →</button></div>
-  ${done.length?`<div class="panel"><div class="ptitle">Parties terminées</div>${done.map(g=>{const w=status(g).win;return line(g,`${ICO.coupe} ${esc(w.p.n)} · ${w.t} points`,`${day(g.at)} · ${nr(g)} · ${active(g).length} joueurs`);}).join('')}</div>${records(done)}`:''}</div>`;
+  ${done.length?`<div class="panel"><div class="ptitle">Parties terminées</div>${done.slice(0,5).map(g=>{const w=status(g).win;return line(g,`${ICO.coupe} ${esc(w.p.n)} · ${w.t} points`,`${day(g.at)} · ${nr(g)} · ${active(g).length} joueurs`);}).join('')}</div>${lastRank(done[0])}`:''}</div>`;
 }
-function records(done){
-  const m={};
-  done.forEach(g=>{const w=status(g).win.p.id;active(g).forEach(p=>{const o=m[p.n]=m[p.n]||{n:p.n,g:0,w:0,e:[]};o.g++;if(p.id===w)o.w++;g.rounds.forEach(R=>R[p.id]&&o.e.push(R[p.id]));});});
-  const l=Object.values(m).sort((a,b)=>b.w-a.w||b.w/b.g-a.w/a.g);
-  return `<div class="panel"><div class="stit">Palmarès</div><div class="hw"><table class="ht avg" style="margin-top:0"><tr><th>Joueur</th><th>Victoires</th><th>Points / manche</th><th>Cartes / manche</th></tr>${l.map(o=>{const s=pstats(o.e);return `<tr><td>${esc(o.n)}</td><td>${o.w} sur ${o.g}</td><td>${fr(s.pts)}</td><td>${s.cards==null?'–':fr(s.cards)}</td></tr>`;}).join('')}</table></div></div>`;
+function lastRank(g){
+  return `<div class="panel"><div class="stit">Classement de la dernière partie</div>${ranking(g).map(x=>`<div class="srow ${x.r===1?'lead':''}"><div class="pos"><div class="rk">${rang(x.r)}</div></div><div class="sn">${esc(x.p.n)}</div><div class="tot">${x.t}</div></div>`).join('')}</div>`;
 }
 function addName(){
   const el=$('#ni'), n=el.value.trim(); if(!n) return el.focus();
@@ -594,7 +598,7 @@ function entry(i){
   const no=(g.edit?g.edit.i:g.rounds.length)+1, S=box(); pill('Manche '+no);
   app.innerHTML=`<div class="view"><div class="panel" style="padding:13px 15px;margin-bottom:11px"><div class="ptitle">${g.edit?'Corriger la':'Fin de'} manche ${no}</div><div class="psub" style="margin-bottom:0">Clique pour sélectionner · Reclique pour désélectionner · 7 cartes = Flip 7 +15 auto</div></div>
   ${g.players.filter(p=>S[p.id]).map(p=>`<div class="pcard pc" id="pc-${p.id}" data-p="${p.id}">
-    <div class="ph"><span class="pn">${esc(p.n)}</span><label class="blbl"><input type="checkbox" data-a="bust"> Crevé ${ICO.creve}</label></div>
+    <div class="ph"><span class="pn">${esc(p.n)}<i class="dot" role="img" aria-label="Score pas encore rentré"></i></span><label class="blbl"><input type="checkbox" data-a="bust"> Crevé ${ICO.creve}</label></div>
     <div class="slabel">Cartes Numéro</div><div class="ngrid">${[...Array(13).keys()].map(v=>`<button class="nc" data-a="num" data-v="${v}" aria-label="Carte ${v}"><span class="nc-n">${v}</span></button>`).join('')}</div>
     <div class="slabel">Bonus</div><div class="bgrid">${BON.map(b=>`<button class="bc" data-a="bon" data-v="${b[0]}">${b[1].replace(/^(.)/,'$1 ')}</button>`).join('')}</div>
     <div class="slabel">Spéciales</div><div class="sgrid">${SPC.map(b=>`<button class="sc" data-sid="${b[0]}" data-a="spc" data-v="${b[0]}">${b[1]}</button>`).join('')}</div>
@@ -603,6 +607,7 @@ function entry(i){
   <div class="arow">${g.rounds.length?`<button class="btn sec" data-a="back">${g.edit?'Annuler':'Classement'}</button>`:''}<button class="btn teal" data-a="valid" style="flex:2;padding:14px 8px">Valider la manche →</button></div></div>`;
   Object.keys(S).forEach(paint); scrollTo(0,0);
 }
+const missing=()=>{const S=box();return cur().players.filter(p=>S[p.id]&&!filled(S[p.id]));};
 function paint(id){
   const e=box()[id], el=$('#pc-'+id); if(!el) return;
   const on=(b,v)=>{b.classList.toggle('on',v);b.setAttribute('aria-pressed',v);};
@@ -610,11 +615,13 @@ function paint(id){
   el.querySelectorAll('.bc').forEach(b=>on(b,e.bon.includes(b.dataset.v)));
   el.querySelectorAll('.sc').forEach(b=>on(b,e.spc.includes(b.dataset.v)));
   el.querySelector('.blbl input').checked=e.bust;
-  el.classList.toggle('flip7d',isF7(e)); el.classList.toggle('busted',e.bust);
+  el.classList.toggle('ok',filled(e)); el.classList.toggle('flip7d',isF7(e)); el.classList.toggle('busted',e.bust);
   el.querySelectorAll('.pip').forEach((p,i)=>{p.classList.toggle('on',i<e.nums.length);p.classList.toggle('flip',i===6&&isF7(e));});
   el.querySelector('.stag').classList.toggle('show',isF7(e));
   const pt=el.querySelector('.pts'), v=String(calc(e));
   if(pt.textContent!==v){pt.textContent=v;replay(pt,'bump');}
+  const k=missing().length, vb=$('[data-a=valid]');
+  vb.classList.toggle('wait',k>0); vb.textContent=k?`Encore ${k} joueur${k>1?'s':''} à remplir`:'Valider la manche →';
 }
 const replay=(el,c)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c);};
 function tap(a,b){
@@ -626,7 +633,8 @@ function tap(a,b){
   if(!was&&isF7(e)) confetti(70);
 }
 function validate(){
-  const g=cur(), was=!!status(g).win, ed=!!g.edit;
+  const g=cur(), was=!!status(g).win, ed=!!g.edit, no=missing();
+  if(no.length){const el=$('#pc-'+no[0].id);el.scrollIntoView({behavior:calm?'auto':'smooth',block:'center'});replay(el,'shake');return toast('Il manque '+no[0].n);}
   if(ed){g.rounds[g.edit.i]=g.edit.sel;g.edit=null;}else{g.rounds.push(g.draft);g.draft=null;}
   save(); board(true); if(status(g).win&&!was) confetti(220);
 }
@@ -645,7 +653,7 @@ function board(anim){
   ${st.tie?`<div class="wbox" style="border-color:rgba(72,184,216,.5)"><span class="cr">${ICO.egal}</span><h3>Égalité !</h3><p>${st.tie.map(x=>esc(x.p.n)).join(' & ')} sont à ${st.tie[0].t} points — Manche de départage !</p></div>`:''}
   <div class="panel"><div class="ptop"><div class="ptitle">Classement</div>${st.win?'':'<button class="btn sec" data-a="players">Joueurs +/−</button>'}</div><div class="psub">Après ${n} manche${n>1?'s':''}</div>${st.win?'':'<div id="plist" hidden></div>'}
     <div id="rows">${now.map(x=>{const e=last[x.p.id],from=anim===true&&!calm?total(g,x.p.id,n-1):x.t, tags=e?[isF7(e)&&`<span class="tag tf">FLIP 7 ${ICO.f7}</span>`,e.bust&&`<span class="tag tb">CREVÉ ${ICO.creve}</span>`,e.bon.length&&'<span class="tag tn">BONUS</span>',e.spc.length&&'<span class="tag ts">SPÉCIALE</span>'].filter(Boolean).join(''):'';
-    return `<div class="srow ${x.r===1?'lead':''}" data-id="${x.p.id}" data-t="${x.t}" data-f="${from}"><div class="pos"><div class="rk">${[medaille(1,'#e8b840'),medaille(2,'#c3cad8'),medaille(3,'#cd8a52')][x.r-1]||x.r}</div>${mv(x)}</div>
+    return `<div class="srow ${x.r===1?'lead':''}" data-id="${x.p.id}" data-t="${x.t}" data-f="${from}"><div class="pos"><div class="rk">${rang(x.r)}</div>${mv(x)}</div>
       <div style="flex:1;min-width:0"><div class="sn">${esc(x.p.n)}</div><div class="tags">${tags}</div></div>
       <div style="text-align:right;flex-shrink:0"><div class="rp">${e?`+${calc(e)} ce tour`:'arrive'}</div><div class="tot">${from}</div></div></div>`;}).join('')}</div></div>
   ${history(g)}${stats(g)}
