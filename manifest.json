@@ -6,8 +6,8 @@
   "scope": "/flip7/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#12111a",
-  "theme_color": "#e8a800",
+  "background_color": "#7ecad0",
+  "theme_color": "#00868a",
   "icons": [
     {
       "src": "icon-192.png",

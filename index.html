@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Flip 7">
-<meta name="theme-color" content="#111828">
+<meta name="theme-color" content="#00868a">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -21,10 +21,10 @@
 ════════════════════════════════ */
 :root {
   /* App BG — navy sombre comme la boîte */
-  --bg:       #111828;
+  --bg:       #7ecad0;
   --bg2:      #192238;
-  --surface:  #1e2a44;
-  --border:   rgba(180,160,100,0.2);
+  --surface:  #262a6e;
+  --border:   rgba(255,225,130,.3);
  
   /* Dorure métallique */
   --gold:     #e8b840;
@@ -35,7 +35,7 @@
  
   /* Texte */
   --text:  #f0e8d0;
-  --muted: #8890a8;
+  --muted: #b4bbe0;
  
   /* Couleurs exactes du jeu (outline des chiffres) */
   --c0:#eb207d;--c0r:235,32,125;
@@ -465,6 +465,15 @@ header{padding-top:calc(18px + env(safe-area-inset-top))}
 .avg{margin-top:12px}.avg td:first-child{color:var(--text);font-size:12px}
 #toast{visibility:hidden}#toast.show{visibility:visible}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+/* ═════ COULEURS DE LA BOÎTE : fond turquoise clair, blocs bleu marine, bord turquoise foncé ═════ */
+html{background:var(--bg)}
+body{background-image:none}
+body::before{content:'';position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:#00868a;z-index:30}
+.logo{background:none;-webkit-text-fill-color:var(--surface);filter:none}.logo-sub{color:var(--surface)}
+.btn.teal{background:var(--metal);color:#180e00;box-shadow:0 3px 10px rgba(38,42,110,.3)}
+.btn.wait{filter:none;background:#5a9fa6;color:#1c2060;box-shadow:none}
+.pcard.busted{opacity:1}.pcard.busted>:not(.ph){opacity:.45}
+.stcard.b .sv{background:none;-webkit-text-fill-color:#7ecad0}.stcard.r .sv{background:none;-webkit-text-fill-color:#ff7d74}.stcard.g .sv{background:none;-webkit-text-fill-color:#a5dc5a}
 @media(max-width:350px){.arow .btn{font-size:14px;letter-spacing:.5px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
