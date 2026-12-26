@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Flip 7">
 <meta name="theme-color" content="#111828">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Josefin+Sans:wght@400;600;700&family=League+Gothic&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#111828;--surface:#1e2a44;--surface2:#263554;--border:rgba(200,175,105,.24);
@@ -331,6 +331,25 @@ h2{font-size:17px;font-weight:600}
 .stc b{font-size:20px;font-weight:700}
 .win h2{font-size:21px;font-weight:700}
 #toast{font-weight:500}
+/* Police et cartes proches du jeu */
+body,button,input,table,h2,.pn,.slabel,.pill,.btn,.lab,.pcard .sc,.stag,.nm b,.stc span,.win h2,#toast{font-family:'Josefin Sans',system-ui,sans-serif}
+.nc .nc-n,.pcard .nc.on .nc-n,.pcard .bc,.rk,.tot,.stc b,.live strong{font-family:'League Gothic','Bebas Neue',sans-serif;font-weight:400;letter-spacing:.5px}
+.nc[data-v="0"]{--k:var(--c0)}.nc[data-v="1"]{--k:var(--c1)}.nc[data-v="2"]{--k:var(--c2)}.nc[data-v="3"]{--k:var(--c3)}.nc[data-v="4"]{--k:var(--c4)}.nc[data-v="5"]{--k:var(--c5)}.nc[data-v="6"]{--k:var(--c6)}.nc[data-v="7"]{--k:var(--c7)}.nc[data-v="8"]{--k:var(--c8)}.nc[data-v="9"]{--k:var(--c9)}.nc[data-v="10"]{--k:var(--c10)}.nc[data-v="11"]{--k:var(--c11)}.nc[data-v="12"]{--k:var(--c12)}
+.pcard .ngrid .nc{background:radial-gradient(circle at 50% 0,var(--k) 0 7px,var(--navy) 7.5px 8.5px,transparent 9px),radial-gradient(circle at 50% 100%,var(--k) 0 7px,var(--navy) 7.5px 8.5px,transparent 9px),#f6efd6}
+.pcard .ngrid .nc .nc-n{font-size:25px;color:var(--k);opacity:1;text-shadow:-1px -1px 0 var(--navy),1px -1px 0 var(--navy),-1px 1px 0 var(--navy),1px 1px 0 var(--navy),0 1.5px 0 var(--navy),0 -1.5px 0 var(--navy),1.5px 0 0 var(--navy),-1.5px 0 0 var(--navy)}
+.pcard .ngrid .nc.on{background:var(--k);border:2px solid #fff8e2;box-shadow:0 0 0 2px var(--k),0 6px 12px rgba(0,0,0,.45);transform:translateY(-3px)}
+.pcard .ngrid .nc.on::before{border-color:rgba(255,248,226,.55)}
+.pcard .ngrid .nc.on .nc-n{font-size:28px;color:#fff8e2;text-shadow:-1px -1px 0 var(--navy),1px -1px 0 var(--navy),-1px 1px 0 var(--navy),1px 1px 0 var(--navy),0 1.5px 0 var(--navy),0 -1.5px 0 var(--navy),1.5px 0 0 var(--navy),-1.5px 0 0 var(--navy)}
+.pcard .bc,.pcard .sc{position:relative;transition:transform .12s,opacity .12s}
+.pcard .bc:not(.on),.pcard .sc:not(.on){opacity:.5}
+.pcard .bc.on,.pcard .sc.on{opacity:1;transform:translateY(-3px);box-shadow:0 0 0 2px #fff8e2,0 6px 12px rgba(0,0,0,.45)}
+.pcard .bc{font-size:19px}
+.nc.on::after,.pcard .bc.on::after,.pcard .sc.on::after{content:'';position:absolute;top:-7px;right:-6px;width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23fff8e2' stroke='%232b2a5c' stroke-width='1.5'/%3E%3Cpath d='M4.5 8.3l2.4 2.4 4.6-5' fill='none' stroke='%232b2a5c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;z-index:2}
+.pos{width:36px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.pos .rk{width:auto;font-size:26px;line-height:1;display:flex;justify-content:center}
+.pos .rk .ic{width:28px;height:28px}
+.pos .mv{width:auto;font-size:12px;line-height:1}.pos .mv:empty{display:none}
+.tot{font-size:30px}.stc b{font-size:25px}.live strong{font-size:26px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -513,7 +532,7 @@ function board(anim){
   ${st.win?`<section class="panel win"><span class="cup">${ICO.coupe}</span><h2>${esc(st.win.p.n)} gagne !</h2><p class="sub">${st.win.t} points en ${n} manches</p><div class="row"><button class="btn" data-a="again">Revanche</button><button class="btn sec" data-a="home">Changer les joueurs</button></div></section>`:''}
   ${st.tie?`<section class="panel win"><span class="cup">${ICO.egal}</span><h2>Égalité à ${st.tie[0].t}</h2><p class="sub" style="margin:0">${st.tie.map(x=>esc(x.p.n)).join(' et ')} : une manche de plus pour départager.</p></section>`:''}
   <section class="panel"><h2 style="margin-bottom:12px">Classement</h2><div id="rows">${now.map(x=>{const e=last[x.p.id],from=anim===true&&!calm?total(g,x.p.id,n-1):x.t;
-    return `<div class="sr ${x.r===1?'lead':''}" data-id="${x.p.id}" data-t="${x.t}" data-f="${from}"><span class="rk">${[medaille(1,'#e8b840'),medaille(2,'#c3cad8'),medaille(3,'#cd8a52')][x.r-1]||x.r}</span>${mv(x)}<div class="nm"><b>${esc(x.p.n)}</b><small>${e?`+${calc(e)}${isF7(e)?' · Flip 7 +15 '+ICO.f7:e.bust?' · crevé '+ICO.creve:''}`:'arrive dans la partie'}</small><div class="bar"><i style="width:${Math.min(100,from/WIN*100)}%"></i></div></div><span class="tot">${from}</span></div>`;}).join('')}</div>
+    return `<div class="sr ${x.r===1?'lead':''}" data-id="${x.p.id}" data-t="${x.t}" data-f="${from}"><div class="pos"><span class="rk">${[medaille(1,'#e8b840'),medaille(2,'#c3cad8'),medaille(3,'#cd8a52')][x.r-1]||x.r}</span>${mv(x)}</div><div class="nm"><b>${esc(x.p.n)}</b><small>${e?`+${calc(e)}${isF7(e)?' · Flip 7 +15 '+ICO.f7:e.bust?' · crevé '+ICO.creve:''}`:'arrive dans la partie'}</small><div class="bar"><i style="width:${Math.min(100,from/WIN*100)}%"></i></div></div><span class="tot">${from}</span></div>`;}).join('')}</div>
     ${st.win?'':`<div class="row"><button class="btn sec" data-a="players">Joueurs</button><button class="btn" data-a="next">${st.tie?'Départager':'Manche suivante'}</button></div><div id="plist" hidden></div>`}</section>
   ${history(g)}${stats(g)}
   <button class="btn sec full" data-a="home">${st.win?'Accueil':'Accueil (la partie est gardée)'}</button></div>`;
